@@ -12,6 +12,29 @@ interface Flashcard {
   answer: string
 }
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2
+    }
+  }
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+      ease: [0.4, 0.0, 0.2, 1]
+    }
+  }
+}
+
 export default function FlashcardsPage() {
   const [uploading, setUploading] = useState(false)
   const [flashcards, setFlashcards] = useState<Flashcard[]>([])
@@ -34,6 +57,12 @@ export default function FlashcardsPage() {
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     if (acceptedFiles.length === 0) return
 
+    // Check if user is authenticated
+    if (!user?.id) {
+      setError('Please log in to upload files')
+      return
+    }
+
     const file = acceptedFiles[0]
     setUploading(true)
     setError('')
@@ -42,6 +71,7 @@ export default function FlashcardsPage() {
     try {
       const formData = new FormData()
       formData.append('file', file)
+      formData.append('userId', user?.id || '') // Add user ID to the form data
 
       const response = await fetch('/api/upload', {
         method: 'POST',
@@ -129,11 +159,15 @@ export default function FlashcardsPage() {
   }
 
   return (
-    <div className="container mx-auto px-6 py-8">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="container mx-auto px-6 py-8"
+    >
       {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        variants={itemVariants}
         className="mb-8"
       >
         <div className="flex items-center justify-between">
@@ -143,7 +177,7 @@ export default function FlashcardsPage() {
           </div>
           {voiceSupported && (
             <motion.button
-              whileHover={{ scale: 1.05 }}
+              whileHover={{ scale: 1.05, rotate: 5 }}
               whileTap={{ scale: 0.95 }}
               onClick={isSpeaking ? stopSpeaking : () => speakText('Welcome to the flashcards page. You can upload documents to generate flashcards.')}
               className={`p-3 rounded-xl transition-colors ${
@@ -162,26 +196,37 @@ export default function FlashcardsPage() {
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Upload Section */}
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
+          variants={itemVariants}
           className="bg-white rounded-2xl shadow-lg p-8"
         >
           <div className="text-center mb-8">
-            <BookOpen className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+            <motion.div
+              whileHover={{ rotate: 360 }}
+              transition={{ duration: 0.6 }}
+            >
+              <BookOpen className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+            </motion.div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Generate Flashcards</h2>
             <p className="text-gray-600">Upload a PDF or text file to create AI-powered flashcards</p>
           </div>
 
-          <div
+          <motion.div
             {...getRootProps()}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
               isDragActive
-                ? 'border-blue-400 bg-blue-50'
+                ? 'border-blue-400 bg-blue-50 scale-105'
                 : 'border-gray-300 hover:border-blue-400 hover:bg-blue-50'
             }`}
           >
             <input {...getInputProps()} />
-            <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <motion.div
+              animate={isDragActive ? { y: [0, -5, 0] } : {}}
+              transition={{ duration: 0.5, repeat: isDragActive ? Infinity : 0 }}
+            >
+              <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            </motion.div>
             {isDragActive ? (
               <p className="text-blue-600 font-medium">Drop the file here...</p>
             ) : (
@@ -192,16 +237,20 @@ export default function FlashcardsPage() {
                 <p className="text-sm text-gray-500">Supports PDF and TXT files</p>
               </div>
             )}
-          </div>
+          </motion.div>
 
           {uploading && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
               className="mt-4 text-center"
             >
               <div className="inline-flex items-center space-x-2 text-blue-600">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  className="rounded-full h-4 w-4 border-b-2 border-blue-600"
+                />
                 <span>Processing your file...</span>
               </div>
             </motion.div>
@@ -210,9 +259,9 @@ export default function FlashcardsPage() {
           <AnimatePresence>
             {error && (
               <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 className="mt-4 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl"
               >
                 {error}
@@ -221,9 +270,9 @@ export default function FlashcardsPage() {
 
             {success && (
               <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 className="mt-4 bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-xl"
               >
                 {success}
@@ -253,7 +302,7 @@ export default function FlashcardsPage() {
 
               <div className="flex space-x-4">
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ scale: 1.02, y: -2 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setShowViewer(true)}
                   className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors"
@@ -261,7 +310,7 @@ export default function FlashcardsPage() {
                   Preview Flashcards
                 </motion.button>
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ scale: 1.02, y: -2 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={handleSaveFlashcards}
                   className="flex-1 bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors"
@@ -275,15 +324,14 @@ export default function FlashcardsPage() {
 
         {/* Preview Section */}
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
+          variants={itemVariants}
           className="bg-white rounded-2xl shadow-lg p-8"
         >
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-bold text-gray-900">Generated Flashcards</h3>
             {voiceSupported && (
               <motion.button
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.05, rotate: 5 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => speakText(`You have ${flashcards.length} flashcards generated. Click on any card to hear it read aloud.`)}
                 className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
@@ -295,19 +343,29 @@ export default function FlashcardsPage() {
           </div>
           
           {flashcards.length === 0 ? (
-            <div className="text-center py-12">
-              <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-12"
+            >
+              <motion.div
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              </motion.div>
               <p className="text-gray-500">No flashcards generated yet</p>
               <p className="text-sm text-gray-400">Upload a file to get started</p>
-            </div>
+            </motion.div>
           ) : (
             <div className="space-y-4">
               {flashcards.slice(0, 3).map((card, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.1 }}
+                  whileHover={{ scale: 1.02, y: -2 }}
                   className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow cursor-pointer"
                   onClick={() => speakText(`Question: ${card.question}. Answer: ${card.answer}`)}
                 >
@@ -318,7 +376,7 @@ export default function FlashcardsPage() {
                     </div>
                     {voiceSupported && (
                       <motion.button
-                        whileHover={{ scale: 1.1 }}
+                        whileHover={{ scale: 1.1, rotate: 5 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={(e) => {
                           e.stopPropagation()
@@ -334,9 +392,13 @@ export default function FlashcardsPage() {
                 </motion.div>
               ))}
               {flashcards.length > 3 && (
-                <div className="text-center text-gray-500">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center text-gray-500"
+                >
                   +{flashcards.length - 3} more flashcards
-                </div>
+                </motion.div>
               )}
             </div>
           )}
@@ -353,6 +415,6 @@ export default function FlashcardsPage() {
           />
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   )
 }

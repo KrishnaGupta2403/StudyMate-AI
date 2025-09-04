@@ -33,9 +33,20 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData()
     const file = formData.get('file') as File
+    const userId = formData.get('userId') as string // Extract user ID from form data
     
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
+    }
+
+    if (!userId) {
+      return NextResponse.json({ error: 'User ID is required' }, { status: 400 })
+    }
+
+    // Validate user ID format (UUID)
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    if (!uuidRegex.test(userId)) {
+      return NextResponse.json({ error: 'Invalid user ID format' }, { status: 400 })
     }
 
     // Check if environment variable is set
@@ -52,10 +63,12 @@ export async function POST(request: NextRequest) {
     console.log('File name:', file.name)
     console.log('File size:', file.size)
     console.log('File type:', file.type)
+    console.log('User ID:', userId) // Log the user ID for debugging
 
     // Send file to n8n webhook
     const uploadFormData = new FormData()
     uploadFormData.append('file', file)
+    uploadFormData.append('userId', userId) // Add user ID to the webhook request
     
     const response = await fetch(n8nWebhookUrl, {
       method: 'POST',
@@ -71,7 +84,22 @@ export async function POST(request: NextRequest) {
       throw new Error(`n8n webhook failed: ${response.status} ${response.statusText}`)
     }
 
-    const result = await response.json()
+    // Check if response has content
+    const responseText = await response.text()
+    console.log('n8n response text:', responseText)
+    
+    if (!responseText || responseText.trim() === '') {
+      throw new Error('n8n webhook returned empty response')
+    }
+
+    let result
+    try {
+      result = JSON.parse(responseText)
+    } catch (parseError) {
+      console.error('Failed to parse JSON response:', parseError)
+      throw new Error('Invalid JSON response from n8n webhook')
+    }
+
     console.log('n8n webhook success response:', result)
     
     return NextResponse.json(result)

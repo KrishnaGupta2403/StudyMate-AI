@@ -6,6 +6,29 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useEffect, useState } from 'react'
 import { Brain, Zap, Sparkles, BookOpen, Mic, BarChart3, FileText, User } from 'lucide-react'
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2
+    }
+  }
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: [0.4, 0.0, 0.2, 1]
+    }
+  }
+}
+
 export default function HomePage() {
   const { user } = useAuth()
   const [welcomeMessage, setWelcomeMessage] = useState('')
@@ -19,23 +42,24 @@ export default function HomePage() {
   }, [user])
 
   return (
-    <div className="min-h-screen">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="min-h-screen"
+    >
       {/* Hero Section */}
       <section className="container mx-auto px-6 py-20">
         <div className="text-center">
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            variants={itemVariants}
             className="text-6xl font-bold text-gray-900 mb-6"
           >
             {welcomeMessage}
           </motion.h1>
           
           <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            variants={itemVariants}
             className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto"
           >
             Transform your study experience with AI-powered flashcards, interactive mock tests, 
@@ -43,16 +67,14 @@ export default function HomePage() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
+            variants={itemVariants}
             className="flex justify-center space-x-4 mb-16"
           >
             {user ? (
               <>
                 <Link href="/flashcards">
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={{ scale: 1.05, y: -2 }}
                     whileTap={{ scale: 0.95 }}
                     className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl text-lg font-semibold hover:shadow-lg transition-all"
                   >
@@ -61,7 +83,7 @@ export default function HomePage() {
                 </Link>
                 <Link href="/mock-tests">
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={{ scale: 1.05, y: -2 }}
                     whileTap={{ scale: 0.95 }}
                     className="px-8 py-4 border-2 border-gray-300 text-gray-700 rounded-2xl text-lg font-semibold hover:border-blue-600 hover:text-blue-600 transition-colors"
                   >
@@ -73,7 +95,7 @@ export default function HomePage() {
               <>
                 <Link href="/register">
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={{ scale: 1.05, y: -2 }}
                     whileTap={{ scale: 0.95 }}
                     className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl text-lg font-semibold hover:shadow-lg transition-all"
                   >
@@ -82,7 +104,7 @@ export default function HomePage() {
                 </Link>
                 <Link href="/demo">
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={{ scale: 1.05, y: -2 }}
                     whileTap={{ scale: 0.95 }}
                     className="px-8 py-4 border-2 border-gray-300 text-gray-700 rounded-2xl text-lg font-semibold hover:border-blue-600 hover:text-blue-600 transition-colors"
                   >
@@ -98,10 +120,7 @@ export default function HomePage() {
       {/* About App Section */}
       <section className="container mx-auto px-6 py-16">
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
+          variants={itemVariants}
           className="text-center mb-16"
         >
           <h2 className="text-4xl font-bold text-gray-900 mb-4">About StudyMate</h2>
@@ -111,13 +130,13 @@ export default function HomePage() {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <motion.div
+          variants={containerVariants}
+          className="grid md:grid-cols-3 gap-8"
+        >
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -10 }}
+            variants={itemVariants}
+            whileHover={{ y: -10, scale: 1.02 }}
             className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100"
           >
             <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
@@ -130,11 +149,8 @@ export default function HomePage() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -10 }}
+            variants={itemVariants}
+            whileHover={{ y: -10, scale: 1.02 }}
             className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100"
           >
             <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
@@ -147,11 +163,8 @@ export default function HomePage() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -10 }}
+            variants={itemVariants}
+            whileHover={{ y: -10, scale: 1.02 }}
             className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100"
           >
             <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
@@ -162,17 +175,14 @@ export default function HomePage() {
               Track your learning progress with detailed analytics and performance insights.
             </p>
           </motion.div>
-        </div>
+        </motion.div>
       </section>
 
       {/* User Profile Section */}
       {user && (
         <section className="container mx-auto px-6 py-16">
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
+            variants={itemVariants}
             className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
           >
             <div className="text-center mb-8">
@@ -210,7 +220,7 @@ export default function HomePage() {
               <div className="space-y-4">
                 <Link href="/dashboard">
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
+                    whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
                     className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition-all"
                   >
@@ -220,7 +230,7 @@ export default function HomePage() {
                 
                 <Link href="/profile">
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
+                    whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
                     className="w-full border-2 border-gray-300 text-gray-700 py-3 rounded-xl font-semibold hover:border-blue-600 hover:text-blue-600 transition-colors"
                   >
@@ -236,10 +246,7 @@ export default function HomePage() {
       {/* Features Grid */}
       <section className="container mx-auto px-6 py-16">
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
+          variants={itemVariants}
           className="text-center mb-16"
         >
           <h2 className="text-4xl font-bold text-gray-900 mb-4">Key Features</h2>
@@ -248,7 +255,10 @@ export default function HomePage() {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <motion.div
+          variants={containerVariants}
+          className="grid md:grid-cols-2 lg:grid-cols-4 gap-8"
+        >
           {[
             { icon: BookOpen, title: 'Smart Flashcards', desc: 'AI-generated Q&A from your documents' },
             { icon: FileText, title: 'Mock Tests', desc: 'Practice with difficulty-based quizzes' },
@@ -257,11 +267,8 @@ export default function HomePage() {
           ].map((feature, index) => (
             <motion.div
               key={feature.title}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{ y: -5 }}
+              variants={itemVariants}
+              whileHover={{ y: -5, scale: 1.02 }}
               className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 text-center"
             >
               <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4 mx-auto">
@@ -271,16 +278,13 @@ export default function HomePage() {
               <p className="text-gray-600 text-sm">{feature.desc}</p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
       {/* Stats Section */}
       <section className="container mx-auto px-6 py-16">
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
+          variants={itemVariants}
           className="text-center"
         >
           <div className="grid md:grid-cols-3 gap-8">
@@ -299,6 +303,6 @@ export default function HomePage() {
           </div>
         </motion.div>
       </section>
-    </div>
+    </motion.div>
   )
 }

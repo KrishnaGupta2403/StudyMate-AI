@@ -1,5 +1,10 @@
 -- Supabase Database Schema for StudyMate Flashcard Generator
--- Run this SQL in your Supabase SQL Editor
+-- Run this SQL in your Supabase SQL Editor to fix schema cache issues
+
+-- Drop existing tables if they exist (WARNING: This will delete all data)
+DROP TABLE IF EXISTS tests CASCADE;
+DROP TABLE IF EXISTS flashcards CASCADE;
+DROP TABLE IF EXISTS themes CASCADE;
 
 -- Create flashcards table
 CREATE TABLE IF NOT EXISTS flashcards (
@@ -76,3 +81,9 @@ CREATE INDEX IF NOT EXISTS idx_flashcards_created_at ON flashcards(created_at);
 CREATE INDEX IF NOT EXISTS idx_tests_user_id ON tests(user_id);
 CREATE INDEX IF NOT EXISTS idx_tests_subject ON tests(subject);
 CREATE INDEX IF NOT EXISTS idx_tests_created_at ON tests(created_at);
+
+-- Refresh schema cache
+SELECT pg_reload_conf();
+
+-- Clear any cached schema information
+NOTIFY pgrst, 'reload schema';
