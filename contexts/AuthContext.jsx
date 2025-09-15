@@ -1,24 +1,14 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 
-interface AuthContextType {
-  user: User | null
-  loading: boolean
-  signIn: (email: string, password: string) => Promise<void>
-  signUp: (email: string, password: string) => Promise<void>
-  signOut: () => Promise<void>
-}
+const AuthContext = createContext(undefined)
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // Initialize auth state
   const initializeAuth = useCallback(async () => {
     try {
       const { data: { session }, error } = await supabase.auth.getSession()
@@ -38,23 +28,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-    let authSubscription: any = null
+    let authSubscription = null
 
     const setupAuth = async () => {
       if (!mounted) return
 
       try {
-        // Initialize auth state
         await initializeAuth()
 
-        // Set up auth state change listener
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
           async (event, session) => {
             if (!mounted) return
-            
             try {
               console.log('Auth state changed:', event, session?.user?.email)
               setUser(session?.user ?? null)
+              try {
+                if (session) {
+                  window.localStorage.setItem('studymate-auth-session', JSON.stringify(session))
+                } else {
+                  window.localStorage.removeItem('studymate-auth-session')
+                }
+              } catch {}
             } catch (error) {
               console.error('Error handling auth state change:', error)
             }
@@ -72,7 +66,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setupAuth()
 
-    // Cleanup function
     return () => {
       mounted = false
       if (authSubscription) {
@@ -85,7 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [initializeAuth])
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email, password) => {
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -98,7 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email, password) => {
     try {
       const { error } = await supabase.auth.signUp({
         email,
@@ -135,3 +128,5 @@ export function useAuth() {
   }
   return context
 }
+
+

@@ -66,8 +66,8 @@
               "value": "={{ $json.answer }}"
             },
             {
-              "column": "user_id",
-              "value": "={{ $('webhook-trigger').json.user_id }}"
+              "column": "userId",
+              "value": "={{ $('webhook-trigger').json.userId }}"
             }
           ]
         },

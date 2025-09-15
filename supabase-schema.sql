@@ -8,8 +8,8 @@ DROP TABLE IF EXISTS themes CASCADE;
 
 -- Create flashcards table
 CREATE TABLE IF NOT EXISTS flashcards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  card_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  userId UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   question TEXT NOT NULL,
   answer TEXT NOT NULL,
   theme_id UUID,
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS themes (
 -- Create tests table
 CREATE TABLE IF NOT EXISTS tests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  userId UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   subject TEXT NOT NULL,
   difficulty TEXT NOT NULL,
   score INT NOT NULL,
@@ -43,16 +43,16 @@ ALTER TABLE tests ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for flashcards
 CREATE POLICY "Users can view their own flashcards" ON flashcards
-  FOR SELECT USING (auth.uid() = user_id);
+  FOR SELECT USING (auth.uid() = userId);
 
 CREATE POLICY "Users can insert their own flashcards" ON flashcards
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+  FOR INSERT WITH CHECK (auth.uid() = userId);
 
 CREATE POLICY "Users can update their own flashcards" ON flashcards
-  FOR UPDATE USING (auth.uid() = user_id);
+  FOR UPDATE USING (auth.uid() = userId);
 
 CREATE POLICY "Users can delete their own flashcards" ON flashcards
-  FOR DELETE USING (auth.uid() = user_id);
+  FOR DELETE USING (auth.uid() = userId);
 
 -- Create policies for themes
 CREATE POLICY "Users can view themes" ON themes
@@ -63,22 +63,22 @@ CREATE POLICY "Users can insert themes" ON themes
 
 -- Create policies for tests
 CREATE POLICY "Users can view their own tests" ON tests
-  FOR SELECT USING (auth.uid() = user_id);
+  FOR SELECT USING (auth.uid() = userId);
 
 CREATE POLICY "Users can insert their own tests" ON tests
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+  FOR INSERT WITH CHECK (auth.uid() = userId);
 
 CREATE POLICY "Users can update their own tests" ON tests
-  FOR UPDATE USING (auth.uid() = user_id);
+  FOR UPDATE USING (auth.uid() = userId);
 
 CREATE POLICY "Users can delete their own tests" ON tests
-  FOR DELETE USING (auth.uid() = user_id);
+  FOR DELETE USING (auth.uid() = userId);
 
 -- Create indexes for better performance
-CREATE INDEX IF NOT EXISTS idx_flashcards_user_id ON flashcards(user_id);
+CREATE INDEX IF NOT EXISTS idx_flashcards_userId ON flashcards(userId);
 CREATE INDEX IF NOT EXISTS idx_flashcards_theme_id ON flashcards(theme_id);
 CREATE INDEX IF NOT EXISTS idx_flashcards_created_at ON flashcards(created_at);
-CREATE INDEX IF NOT EXISTS idx_tests_user_id ON tests(user_id);
+CREATE INDEX IF NOT EXISTS idx_tests_userId ON tests(userId);
 CREATE INDEX IF NOT EXISTS idx_tests_subject ON tests(subject);
 CREATE INDEX IF NOT EXISTS idx_tests_created_at ON tests(created_at);
 

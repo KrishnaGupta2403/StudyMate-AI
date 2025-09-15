@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "typeAcquisition": {
+    "enable": true,
+    "exclude": ["json5", "node"]
+  },
+  "exclude": ["node_modules", ".next"]
+}
+
+
